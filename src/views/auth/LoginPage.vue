@@ -237,7 +237,13 @@ export default {
     
     googleLogin() {
       this.socialLoading.google = true;
-      startSocialLogin('google');
+      try {
+        startSocialLogin('google');
+      } catch (error) {
+        // 앱에서는 구글 로그인을 막아 둠 (socialLogin.js)
+        this.socialLoading.google = false;
+        this.errorMessage = error.message;
+      }
     },
 
     kakaoLogin() {

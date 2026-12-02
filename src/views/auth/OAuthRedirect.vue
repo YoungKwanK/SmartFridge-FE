@@ -14,7 +14,7 @@ import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import { getPostLoginPath } from '@/utils/inviteHandler';
 import AuthRedirectScreen from '@/components/common/AuthRedirectScreen.vue';
-import { isSocialProvider, startSocialLogin } from '@/utils/socialLogin';
+import { isSocialProvider, socialRedirectUrl, startSocialLogin } from '@/utils/socialLogin';
 
 // 같은 이메일이 다른 소셜 계정으로 가입돼 있을 때 서버가 409와 함께 보내는 코드
 const SOCIAL_ACCOUNT_EXISTS = 'SOCIAL_ACCOUNT_EXISTS';
@@ -53,6 +53,10 @@ export default {
         const payload = { code: params.get('code') };
         if (this.provider === 'naver') {
             payload.state = params.get('state');
+        }
+        // 카카오는 토큰 교환 때 인가 요청과 같은 redirect_uri가 필요하다 (웹/앱 주소가 다름)
+        if (this.provider === 'kakao') {
+            payload.redirectUri = socialRedirectUrl('kakao');
         }
 
         this.startLoadingAnimation();
@@ -160,7 +164,13 @@ export default {
         },
 
         continueWithRegisteredProvider() {
-            startSocialLogin(this.conflict.provider);
+            try {
+                startSocialLogin(this.conflict.provider);
+            } catch (error) {
+                // 앱에서 지원하지 않는 제공자(구글)면 안내 후 로그인 화면으로
+                alert(error.message);
+                this.$router.push('/login');
+            }
         },
 
         moveToNextPage() {
