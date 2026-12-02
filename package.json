@@ -6,9 +6,16 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "build:app": "vite build --mode app",
+    "app:sync": "vite build --mode app && cap sync android",
+    "app:run": "npm run app:sync && npm run app:reverse && cap run android",
+    "app:open": "cap open android",
+    "app:reverse": "node scripts/adb-reverse.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
     "@mdi/font": "^7.4.47",
     "@mdi/js": "^7.4.47",
     "axios": "^1.21.0",
@@ -23,6 +30,7 @@
     "webstomp-client": "^1.2.6"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
     "@eslint/js": "^10.0.1",
     "@vitejs/plugin-vue": "^6.0.10",
     "eslint": "^10.14.0",
