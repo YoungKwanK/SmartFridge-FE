@@ -1,7 +1,15 @@
 // 소셜 로그인 인가 화면으로 보내는 공용 유틸
 // 로그인 화면 버튼과, 다른 소셜 계정으로 가입된 이메일일 때 "기존 제공자로 계속하기" 버튼이 함께 쓴다
 
-const redirectUrl = (provider) => `${import.meta.env.VITE_OAUTH_URL}/oauth/${provider}/redirect`;
+import { Capacitor } from '@capacitor/core';
+
+// 웹은 VITE_OAUTH_URL이 사이트 주소, 앱(Capacitor)은 https://localhost 라서 로그인 후 앱 안으로 돌아온다
+export const socialRedirectUrl = (provider) => `${import.meta.env.VITE_OAUTH_URL}/oauth/${provider}/redirect`;
+const redirectUrl = socialRedirectUrl;
+
+// 구글은 앱 WebView 안의 로그인을 막는다(disallowed_useragent). 네이티브 로그인을 붙이기 전까지 앱에서는 막아 둔다
+export const isSocialLoginSupported = (provider) => !(provider === 'google' && Capacitor.isNativePlatform());
+export const UNSUPPORTED_IN_APP_MESSAGE = '앱에서는 아직 Google 로그인을 지원하지 않아요. 카카오나 네이버로 로그인해 주세요.';
 
 const PROVIDERS = {
   google: {
@@ -34,5 +42,8 @@ export const buildSocialAuthUrl = (provider) => {
 };
 
 export const startSocialLogin = (provider) => {
+  if (!isSocialLoginSupported(provider)) {
+    throw new Error(UNSUPPORTED_IN_APP_MESSAGE);
+  }
   window.location.href = buildSocialAuthUrl(provider);
 };
