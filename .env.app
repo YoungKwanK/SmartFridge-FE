@@ -3,4 +3,4 @@
 # (카카오·네이버 콘솔에 https://localhost/oauth/{kakao,naver}/redirect 등록 필요)
 VITE_OAUTH_URL=https://localhost
 # 운영 API. 배포 전 로컬 백엔드로 테스트할 때는 .env.app.local 에서 덮어쓴다
-VITE_API_BASE_URL=https://server.smartfridge.cloud
+VITE_API_BASE_URL=https://server.smart-fridge.cloud
