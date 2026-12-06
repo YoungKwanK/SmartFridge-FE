@@ -1,0 +1,10 @@
+.git
+.github
+.idea
+node_modules
+dist
+android
+scripts
+*.md
+# 로컬 개발·앱 빌드용 설정이 섞이지 않게. 운영 값은 CI가 --build-arg로 넘긴다
+.env*
