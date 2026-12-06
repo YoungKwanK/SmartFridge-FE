@@ -6,7 +6,7 @@
   >
     <v-card rounded="lg">
       <v-card-title class="d-flex align-center pa-4">
-        <span class="text-h6 font-weight-bold">채팅방 정보</span>
+        <span class="text-title-large font-weight-bold">채팅방 정보</span>
         <v-spacer></v-spacer>
         <v-btn icon="mdi-close" variant="text" @click="closeModal"></v-btn>
       </v-card-title>
@@ -39,7 +39,7 @@
             <template v-slot:subtitle>
               <v-progress-linear
                 :model-value="(roomDetails.currentParticipants / roomDetails.maxParticipants) * 100"
-                :color="isRoomFull ? 'red' : 'green'"
+                :color="isRoomFull ? 'medium-emphasis' : 'cta'"
                 height="8"
                 rounded
                 class="my-1"
@@ -77,22 +77,22 @@
 
       <v-divider></v-divider>
 
-      <v-card-actions class="pa-4 justify-center">
+      <v-card-actions class="pa-4 justify-end">
         <v-btn v-if="isParticipant" color="primary"  variant="flat" @click="closeModal" min-width="100">
           확인
         </v-btn>
         <v-btn 
           v-if="!isParticipant" 
-          color="primary"  
+          color="cta"  
           variant="flat" 
           @click="joinRoom(roomId)" 
           min-width="100"
           :loading="isLoading"
           :disabled="isRoomFull"
         >
-          {{ isRoomFull ? '인원 마감' : '참여' }}
+          {{ isRoomFull ? '인원이 다 찼어요' : '공동구매 참여하기' }}
         </v-btn>
-        <v-btn v-if="!isParticipant" color="secondary"  variant="flat" @click="closeModal" min-width="100">
+        <v-btn v-if="!isParticipant" variant="text" @click="closeModal" min-width="100">
           취소
         </v-btn>
       </v-card-actions>
@@ -104,6 +104,7 @@
 import { ref, watch, computed } from 'vue';
 import axios from 'axios';
 import { getResultData } from '@/utils/commonDataHandler';
+import { notify, notifyError } from '@/composables/chatFeedback';
 
 // [수정] props: room 객체 대신 roomId를 받도록 변경
 const props = defineProps({
@@ -121,13 +122,12 @@ const error = ref(null);       // 에러 메시지
 
 const joinRoom = async(roomId) => {
   if (!roomId) {
-    alert('채팅방 정보가 올바르지 않습니다.');
     return;
   }
 
   // 방이 가득 찬 경우 참여 불가
   if (isRoomFull.value) {
-    alert('이미 인원이 가득 찬 채팅방입니다.');
+    notifyError('이미 인원이 가득 찬 채팅방입니다.');
     return;
   }
 
@@ -136,10 +136,10 @@ const joinRoom = async(roomId) => {
   isLoading.value = true;
   
   try {
-    await axios.post(`${process.env.VUE_APP_API_BASE_URL}/purchase/chat/${roomId}/join`);
+    await axios.post(`${import.meta.env.VITE_API_BASE_URL}/purchase/chat/${roomId}/join`);
     
     // 성공 메시지 표시
-    alert("채팅방에 성공적으로 참여했습니다.");
+    notify("채팅방에 참여했습니다.");
     
     // 모달 닫기
     closeModal();
@@ -163,7 +163,7 @@ const joinRoom = async(roomId) => {
       errorMessage = err.response.data.message;
     }
     
-    alert(errorMessage);
+    notifyError(errorMessage);
   } finally {
     isLoading.value = false;
   }
@@ -179,7 +179,7 @@ const fetchRoomDetails = async () => {
 
   try {
     // roomId를 사용해 상세 정보 API 호출
-    const response = await axios.get(`${process.env.VUE_APP_API_BASE_URL}/purchase/chat/info/${props.roomId}`);
+    const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/purchase/chat/info/${props.roomId}`);
     roomDetails.value = getResultData(response); // 예시 경로, 실제 API에 맞게 수정
   } catch (err) {
     console.error("채팅방 상세 정보 조회 실패:", err);
@@ -249,7 +249,7 @@ const isRoomFull = computed(() => {
 }
 
 .toggle-button {
-  color: #1976D2;
+  color: var(--sf-primary);
   cursor: pointer;
   font-weight: 500;
   margin-left: 8px;

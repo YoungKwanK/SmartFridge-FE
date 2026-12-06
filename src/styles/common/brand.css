@@ -1,0 +1,21 @@
+/* 상단 로고 + 서비스 이름 */
+
+.sf-brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.sf-brand-name {
+  font-size: var(--sf-fs-lg);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sf-primary);
+}
+
+/* 로고와 이름을 나란히 (사이드바 없는 화면의 위쪽 막대) */
+.sf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

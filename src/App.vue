@@ -1,16 +1,18 @@
 <template>
   <v-app>
-    <SidebarComponent v-if="!isLoginPage"/>
+    <SidebarComponent v-if="!hideSidebar"/>
     <v-main>
       <router-view/>
     </v-main>
+    <AgentChatPanel v-if="showAgent" />
     <CommonSnackbar />
   </v-app>
 </template>
 
 <script>
-import SidebarComponent from './components/common/SidebarComponent.vue'
-import CommonSnackbar from './components/common/CommonSnackbar.vue'
+import SidebarComponent from '@/components/layout/SidebarComponent.vue'
+import CommonSnackbar from '@/components/layout/CommonSnackbar.vue'
+import AgentChatPanel from '@/components/agent/AgentChatPanel.vue'
 import { useStore } from 'vuex';
 import { onMounted, onUnmounted, watch } from 'vue';
 
@@ -18,30 +20,19 @@ export default {
   name: 'App',
   components: {
     SidebarComponent,
-    CommonSnackbar
+    CommonSnackbar,
+    AgentChatPanel
   },
   computed: {
-    isLoginPage() {
-      // 로그인 관련 페이지들, NoFridgePage, FridgeList, 이메일 인증 페이지, 관리자 페이지에서는 사이드바를 숨김
-      const hideSidebarRoutes = [
-        '/', 
-        '/login', 
-        '/member/create', 
-        '/member/verify-email',
-        '/member/forgot-password',
-        '/reset-password',
-        '/no-fridge', 
-        '/fridge/list', 
-        '/dashboard',
-        '/oauth/google/redirect', 
-        '/oauth/kakao/redirect', 
-        '/oauth/naver/redirect',
-        '/admin',
-        '/admin/inquiry',
-        '/admin/notification',
-        '/admin/users'
-      ];
-      return hideSidebarRoutes.includes(this.$route.path);
+    // AI 도우미 버튼: 냉장고 안 화면에서만 (관리자 화면, 입력칸이 아래에 있는 채팅 화면은 제외)
+    showAgent() {
+      if (this.hideSidebar || !this.$store.getters.getCurrentFridgeId) return false;
+      return !this.$route.path.startsWith('/admin') && this.$route.name !== 'ChatPage';
+    },
+    hideSidebar() {
+      // 사이드바를 숨길 화면은 라우트의 meta.hideSidebar 로 지정한다 (src/router/routes/*)
+      // 첫 진입 시 라우트가 아직 정해지지 않았으면(matched 비어 있음) 숨겨 둔다
+      return this.$route.matched.length === 0 || Boolean(this.$route.meta.hideSidebar);
     }
   },
   setup() {
@@ -80,5 +71,3 @@ export default {
 }
 </script>
 
-<style>
-</style>
