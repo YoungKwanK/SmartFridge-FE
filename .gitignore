@@ -24,3 +24,6 @@ pnpm-debug.log*
 .env
 
 .gitmessage.txt
+
+# 임시로 뽑은 APK
+/release
