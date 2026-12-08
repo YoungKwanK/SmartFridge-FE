@@ -3,6 +3,7 @@
   "appName": "SmartFridge",
   "webDir": "dist",
   "server": {
+    "url": "https://www.smart-fridge.cloud",
     "allowNavigation": ["*.kakao.com", "nid.naver.com"]
   }
 }
