@@ -36,7 +36,9 @@ const attachToken = (config) => {
 const refreshOn401 = async (error) => {
   const originalRequest = error.config;
 
-  if (error.response?.status !== 401 || originalRequest._retry) {
+  // 로그인·토큰 재발급 요청의 401은 재발급으로 풀 수 없다.
+  // 특히 재발급 요청이 여기 걸리면 이미 재발급 중이라 큐에서 자기 자신을 기다리며 멈춘다
+  if (error.response?.status !== 401 || originalRequest?._retry || isPublicAPI(originalRequest?.url)) {
     return Promise.reject(error);
   }
 
