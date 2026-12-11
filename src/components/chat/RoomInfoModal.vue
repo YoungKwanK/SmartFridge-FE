@@ -150,20 +150,9 @@ const joinRoom = async(roomId) => {
   } catch (err) {
     console.error("채팅방 참여 실패:", err);
     
-    // 구체적인 에러 메시지 표시
-    let errorMessage = "채팅방 참여에 실패했습니다.";
-    
-    if (err.response?.status === 409) {
-      errorMessage = "이미 참여 중인 채팅방입니다.";
-    } else if (err.response?.status === 403) {
-      errorMessage = "이 채팅방에 참여할 권한이 없습니다.";
-    } else if (err.response?.status === 400) {
-      errorMessage = "채팅방이 가득 찼거나 참여할 수 없는 상태입니다.";
-    } else if (err.response?.data?.message) {
-      errorMessage = err.response.data.message;
-    }
-    
-    notifyError(errorMessage);
+    // 모집 마감·정원 초과·권한 없음 같은 사유는 서버 문구를 그대로 보여 준다
+    // (이미 참여 중이면 서버가 오류 없이 넘어가므로 따로 처리하지 않는다)
+    notifyError(err.response?.data?.status_message || "채팅방 참여에 실패했습니다.");
   } finally {
     isLoading.value = false;
   }
